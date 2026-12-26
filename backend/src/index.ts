@@ -18,25 +18,27 @@ const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
 app.use(e.json({ limit: "50mb" }));
 app.use("/uploads", e.static(path.join(process.cwd(), "uploads")));
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      // Allow server-to-server / curl requests with no Origin header
-      if (!origin) return callback(null, true);
-      const normalizedOrigin = origin.replace(/\/$/, "");
-      if (
-        allowedOrigins.includes(normalizedOrigin) ||
-        normalizedOrigin.endsWith(".vercel.app")
-      ) {
-        return callback(null, true);
-      }
-      return callback(new Error(`CORS blocked for origin: ${origin}`));
-    },
-    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-    credentials: true,
-  }),
-);
+const corsOptions: cors.CorsOptions = {
+  origin: (origin, callback) => {
+    // Allow server-to-server / curl requests with no Origin header
+    if (!origin) return callback(null, true);
+    const normalizedOrigin = origin.replace(/\/$/, "");
+    if (
+      allowedOrigins.includes("*") ||
+      allowedOrigins.includes(normalizedOrigin) ||
+      normalizedOrigin.endsWith(".vercel.app")
+    ) {
+      return callback(null, true);
+    }
+    console.warn(`CORS blocked for origin: ${origin}`);
+    return callback(null, false);
+  },
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+  credentials: true,
+};
+
+app.use(cors(corsOptions));
 
 // Health check for Render
 app.get("/health", (_req, res) => {

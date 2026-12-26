@@ -1,11 +1,12 @@
 import axios from "axios";
 
-// Use environment variable, fallback to localhost
-export const apiBase = import.meta.env.VITE_API_BASE || "http://localhost:3000";
+// Use environment variable, fallback to localhost, strip trailing slash
+const rawApiBase = import.meta.env.VITE_API_BASE || "http://localhost:3000";
+export const apiBase = rawApiBase.replace(/\/+$/, "");
 
 const axiosInstance = axios.create({
     baseURL: apiBase,
-    withCredentials: true // only if you're using cookies/session auth
+    withCredentials: true
 });
 
 export default axiosInstance;
