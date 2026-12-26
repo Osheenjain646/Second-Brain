@@ -1,21 +1,44 @@
-import mongoose from "mongoose";
-import express from 'express';
+import express from "express";
+import fs from "fs";
+import path from "path";
+import crypto from "crypto";
 import ContentSchema from "../models/Content.Schema.js";
 import CreateHash from "../utils/GenerateLink.js";
 import LinkSchema from "../models/Link.Schema.js";
+const UPLOADS_DIR = path.join(process.cwd(), "uploads");
+function saveUploadedFile(fileData, fileName) {
+    const match = fileData.match(/^data:([^;]+);base64,(.+)$/);
+    if (!match || !match[2]) {
+        throw new Error("Invalid file data format");
+    }
+    const base64Payload = match[2];
+    const buffer = Buffer.from(base64Payload, "base64");
+    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+    const safeBaseName = (fileName || "file")
+        .replace(/[^a-zA-Z0-9._-]/g, "_")
+        .slice(0, 80);
+    const uniqueName = `${crypto.randomUUID()}-${safeBaseName}`;
+    const targetPath = path.join(UPLOADS_DIR, uniqueName);
+    fs.writeFileSync(targetPath, buffer);
+    return `/uploads/${uniqueName}`;
+}
 export const createContent = async (req, res) => {
     try {
-        //Parse The Content
-        const { title, type, link, tags, description } = req.body;
-        //Get The UserId from the Request
+        const { title, type, link, tags, description, fileData, fileName, fileMimeType } = req.body;
         const UserId = req.userId;
-        //Insert into the database 
+        let fileUrl = "";
+        if (typeof fileData === "string" && fileData.length > 0) {
+            fileUrl = saveUploadedFile(fileData, fileName);
+        }
         const content = await ContentSchema.create({
             title,
             type,
-            description,
-            link,
-            tags: tags,
+            description: description || "",
+            link: typeof link === "string" ? link.trim() : "",
+            fileUrl,
+            fileName: fileName || "",
+            fileMimeType: fileMimeType || "",
+            tags: Array.isArray(tags) ? tags : [],
             userId: UserId,
         });
         res.status(200).json({
@@ -27,45 +50,47 @@ export const createContent = async (req, res) => {
     catch (error) {
         console.error("Create content failed:", error);
         res.status(403).json({
-            message: `Incorrect Input Data`
+            message: `Incorrect Input Data`,
         });
     }
 };
 export const getContent = async (req, res) => {
     try {
-        //Get The UserId From the Request
         const UserId = req.userId;
-        //Find The Content on the Basis of the UserId
         const content = await ContentSchema.find({
-            userId: UserId
-        }).populate("userId", "username"); //To get The Userid of the user and Username of the user 
+            userId: UserId,
+        }).populate("userId", "username");
         res.status(200).json({
-            data: content
+            data: content,
         });
     }
     catch (error) {
         res.status(500).json({
-            message: `Internal Server Error`
+            message: `Internal Server Error`,
         });
     }
 };
 export const deleteContent = async (req, res) => {
     try {
-        //Get the User Id from the Request
         const UserId = req.userId;
         const contentId = req.params.contentId;
-        //Delete The Content
-        await ContentSchema.findOneAndDelete({
+        const deleted = await ContentSchema.findOneAndDelete({
             _id: contentId,
-            userId: UserId
+            userId: UserId,
         });
+        if (deleted?.fileUrl && deleted.fileUrl.startsWith("/uploads/")) {
+            const filePath = path.join(process.cwd(), deleted.fileUrl.replace(/^\//, ""));
+            if (fs.existsSync(filePath)) {
+                fs.unlinkSync(filePath);
+            }
+        }
         res.status(200).json({
-            message: `Content Delete`
+            message: `Content Delete`,
         });
     }
     catch (error) {
         res.status(500).json({
-            message: `Internal Server Error`
+            message: `Internal Server Error`,
         });
     }
 };

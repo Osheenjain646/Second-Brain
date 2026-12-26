@@ -1,13 +1,15 @@
 import dotenv from "dotenv";
 dotenv.config();
 import e from "express";
+import path from "path";
 import dbConnect from "./db/db.js";
 import cors from "cors";
 const app = e();
 import User from "./routes/user.Route.js";
 import Content from "./routes/Content.route.js";
 //Body parser
-app.use(e.json());
+app.use(e.json({ limit: "50mb" }));
+app.use("/uploads", e.static(path.join(process.cwd(), "uploads")));
 app.use(cors({
     origin: "http://localhost:5173",
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],

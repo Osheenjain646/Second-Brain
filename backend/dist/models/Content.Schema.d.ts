@@ -1,16 +1,19 @@
-import mongoose, { Types } from "mongoose";
+import mongoose, { Document, Types } from "mongoose";
 declare const contentTypes: string[];
 interface IContent extends Document {
-    link: string;
+    link?: string;
+    fileUrl?: string;
+    fileName?: string;
+    fileMimeType?: string;
     title: string;
     userId: Types.ObjectId;
     tags: string[];
     type: typeof contentTypes[number];
-    description: string;
+    description?: string;
 }
-declare const _default: mongoose.Model<IContent, {}, {}, {}, mongoose.Document<unknown, {}, IContent, {}, {}> & IContent & {
+declare const _default: mongoose.Model<IContent, {}, {}, {}, mongoose.Document<unknown, {}, IContent, {}, {}> & IContent & Required<{
     _id: Types.ObjectId;
-} & {
+}> & {
     __v: number;
 }, any>;
 export default _default;

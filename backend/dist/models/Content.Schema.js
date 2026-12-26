@@ -1,4 +1,4 @@
-import mongoose, { Schema, Types } from "mongoose";
+import mongoose, { Document, Schema, Types } from "mongoose";
 const contentTypes = ['audio', 'video', 'article', 'image', 'pdf', 'text', 'twitter', 'website', 'youtube'];
 const ContentSchema = new Schema({
     title: {
@@ -7,7 +7,20 @@ const ContentSchema = new Schema({
     },
     link: {
         type: String,
-        required: true
+        required: false,
+        default: ""
+    },
+    fileUrl: {
+        type: String,
+        default: ""
+    },
+    fileName: {
+        type: String,
+        default: ""
+    },
+    fileMimeType: {
+        type: String,
+        default: ""
     },
     type: {
         type: String,
@@ -21,8 +34,10 @@ const ContentSchema = new Schema({
     userId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User"
-    }, description: {
+    },
+    description: {
         type: String,
+        default: ""
     }
 });
 export default mongoose.model('Content', ContentSchema);
