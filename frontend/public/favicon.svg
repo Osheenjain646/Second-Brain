@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1B4B" />
+      <stop offset="55%" stop-color="#4338CA" />
+      <stop offset="100%" stop-color="#6D28D9" />
+    </linearGradient>
+    <linearGradient id="accent" x1="18" y1="14" x2="46" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#A5F3FC" />
+    </linearGradient>
+  </defs>
+
+  <!-- Sleek dark-indigo squircle -->
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#bg)" />
+  <rect x="4.75" y="4.75" width="54.5" height="54.5" rx="15.25" stroke="white" stroke-opacity="0.18" stroke-width="1.5" />
+
+  <!-- Subtle outer orbital ring -->
+  <circle cx="32" cy="32" r="17" stroke="#A5B4FC" stroke-opacity="0.35" stroke-width="2" />
+
+  <!-- Orbiting knowledge nodes -->
+  <circle cx="44" cy="20" r="3" fill="#38BDF8" />
+  <circle cx="20" cy="44" r="2.5" fill="#C4B5FD" />
+
+  <!-- Bold central idea spark -->
+  <path
+    d="M32 14L35.8 28.2L50 32L35.8 35.8L32 50L28.2 35.8L14 32L28.2 28.2L32 14Z"
+    fill="url(#accent)"
+  />
+</svg>
