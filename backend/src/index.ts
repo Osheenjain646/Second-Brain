@@ -9,36 +9,48 @@ const app = e();
 import User from "./routes/user.Route.js";
 import Content from "./routes/Content.route.js";
 
-//Body parser
+const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+
+// Body parser & static uploads
 app.use(e.json({ limit: "50mb" }));
 app.use("/uploads", e.static(path.join(process.cwd(), "uploads")));
 
 app.use(
   cors({
-    origin: "http://localhost:5173",
-    methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
+    origin: (origin, callback) => {
+      // Allow server-to-server / curl requests with no Origin header
+      if (!origin) return callback(null, true);
+      const normalizedOrigin = origin.replace(/\/$/, "");
+      if (
+        allowedOrigins.includes(normalizedOrigin) ||
+        normalizedOrigin.endsWith(".vercel.app")
+      ) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
+    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
   }),
 );
 
-// app.use(
-//   cors({
-//     // origin: ["https://secondbrain-2.onrender.com"], // allow frontend domain
-//     // origin: ["http://localhost:5173/"],
-//     // methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-//     // allowedHeaders: ["Content-Type", "Authorization"],
-//     // credentials: true,
-//   }),
-// );
+// Health check for Render
+app.get("/health", (_req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 
-//Port
+// Routes
 app.use("/api/v1", User);
 app.use("/api/v1", Content);
 
-//PORT
+// PORT
 const PORT = process.env.PORT || 3000;
 
-//Database Connection
+// Database Connection
 dbConnect();
 
 app.listen(PORT, () => {

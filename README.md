@@ -246,3 +246,32 @@ Open `http://localhost:5173` in your browser.
 | `DELETE` | `/api/v1/delete_content/:contentId` | Bearer JWT | Delete a content item and its uploaded file (if any) |
 | `POST` | `/api/v1/share` | Bearer JWT | Create or remove a shareable link hash |
 | `GET` | `/api/v1/share/:shareableLink` | No | Fetch shared content by hash |
+
+---
+
+## Deployment (Vercel + Render)
+
+### 1. Deploy Backend on Render
+1. Push this repository to GitHub.
+2. In Render, create a new **Web Service** (or use the included [`render.yaml`](render.yaml) Blueprint):
+   - **Root Directory**: `backend`
+   - **Build Command**: `npm install && npm run build`
+   - **Start Command**: `npm start`
+   - **Health Check Path**: `/health`
+3. Set the following **Environment Variables** in Render (see `backend/.env.example`):
+   - `MONGO_DB`: Your MongoDB Atlas connection string
+   - `JWT_SECRET`: A strong random secret key
+   - `FRONTEND_URL`: Your deployed Vercel URL (e.g., `https://your-app.vercel.app`)
+   - `PORT`: `3000` (Render sets `PORT` automatically, so either is fine)
+
+> **Note on Uploaded Files**: Render's free tier uses an ephemeral filesystem, so files saved in `backend/uploads/` will reset on redeploy/restart unless you attach a Render Persistent Disk mounted at `/opt/render/project/src/backend/uploads` or use external object storage.
+
+### 2. Deploy Frontend on Vercel
+1. In Vercel, import the same GitHub repository:
+   - **Root Directory**: `frontend`
+   - **Framework Preset**: `Vite`
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+2. Set the **Environment Variable** in Vercel (see `frontend/.env.example`):
+   - `VITE_API_BASE`: Your Render backend URL (e.g., `https://second-brain-backend.onrender.com`)
+3. [`frontend/vercel.json`](frontend/vercel.json) is already configured with SPA rewrites so direct navigation and page refreshes on `/home`, `/create`, `/about`, `/signin`, and `/signup` work cleanly.
