@@ -6,7 +6,6 @@ export const apiBase = rawApiBase.replace(/\/+$/, "");
 
 const axiosInstance = axios.create({
     baseURL: apiBase,
-    withCredentials: true
 });
 
 export default axiosInstance;

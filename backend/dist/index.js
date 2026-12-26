@@ -11,9 +11,6 @@ const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
     .split(",")
     .map((origin) => origin.trim().replace(/\/$/, ""))
     .filter(Boolean);
-// Body parser & static uploads
-app.use(e.json({ limit: "50mb" }));
-app.use("/uploads", e.static(path.join(process.cwd(), "uploads")));
 const corsOptions = {
     origin: (origin, callback) => {
         // Allow server-to-server / curl requests with no Origin header
@@ -33,6 +30,10 @@ const corsOptions = {
     credentials: true,
 };
 app.use(cors(corsOptions));
+app.options("/{*splat}", cors(corsOptions));
+// Body parser & static uploads
+app.use(e.json({ limit: "50mb" }));
+app.use("/uploads", e.static(path.join(process.cwd(), "uploads")));
 // Health check for Render
 app.get("/health", (_req, res) => {
     res.status(200).json({ status: "ok" });
