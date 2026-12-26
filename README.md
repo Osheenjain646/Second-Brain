@@ -141,12 +141,14 @@ erDiagram
 ```text
 SecondBrain-main/
 ├── README.md
+├── render.yaml                         # Render Blueprint for backend deployment
 ├── backend/
+│   ├── .env.example
 │   ├── package.json
 │   ├── tsconfig.json
 │   ├── uploads/                        # Uploaded files served at /uploads
 │   └── src/
-│       ├── index.ts                    # Express app, CORS, JSON parser (50mb), /uploads static route
+│       ├── index.ts                    # Express app, CORS, /health, JSON parser (50mb), /uploads
 │       ├── db/
 │       │   └── db.ts                   # MongoDB connection (MONGO_DB)
 │       ├── middlewares/
@@ -162,8 +164,12 @@ SecondBrain-main/
 │           ├── user.Route.ts           # /api/v1/signup, /api/v1/signin
 │           └── Content.route.ts        # /api/v1/create, /view_content, /delete_content, /share
 └── frontend/
+    ├── .env.example
+    ├── vercel.json                     # Vercel SPA rewrite rules
     ├── package.json
     ├── index.html
+    ├── public/
+    │   └── favicon.svg                 # Custom Second Brain SVG favicon
     └── src/
         ├── App.tsx                     # Routes: /, /signup, /signin, /home, /about, /create
         ├── index.css                   # Tailwind CSS v4 & Inter font setup
@@ -188,6 +194,7 @@ SecondBrain-main/
 ## Getting Started
 
 ### Prerequisites
+
 - Node.js (v18+ recommended)
 - MongoDB instance (local or MongoDB Atlas)
 
@@ -204,6 +211,7 @@ Create a `.env` file inside `backend/`:
 PORT=3000
 MONGO_DB=mongodb://localhost:27017/secondbrain
 JWT_SECRET=your_jwt_secret_key
+FRONTEND_URL=http://localhost:5173
 ```
 
 Build and start the backend server:
@@ -239,6 +247,7 @@ Open `http://localhost:5173` in your browser.
 
 | Method | Endpoint | Auth | Description |
 | :--- | :--- | :--- | :--- |
+| `GET` | `/health` | No | Health check endpoint returning `{ status: "ok" }` |
 | `POST` | `/api/v1/signup` | No | Register a new user (`email`, `username`, `password`) |
 | `POST` | `/api/v1/signin` | No | Authenticate user and return JWT `token` + `username` |
 | `POST` | `/api/v1/create` | Bearer JWT | Save new content (optional `link`, optional `fileData`, `title`, `type`, `description`, `tags`) |
@@ -252,6 +261,7 @@ Open `http://localhost:5173` in your browser.
 ## Deployment (Vercel + Render)
 
 ### 1. Deploy Backend on Render
+
 1. Push this repository to GitHub.
 2. In Render, create a new **Web Service** (or use the included [`render.yaml`](render.yaml) Blueprint):
    - **Root Directory**: `backend`
@@ -259,7 +269,7 @@ Open `http://localhost:5173` in your browser.
    - **Start Command**: `npm start`
    - **Health Check Path**: `/health`
 3. Set the following **Environment Variables** in Render (see `backend/.env.example`):
-   - `MONGO_DB`: Your MongoDB Atlas connection string
+   - `MONGO_DB`: Your MongoDB Atlas connection string (ensure **Network Access** in MongoDB Atlas allows `0.0.0.0/0` so Render can connect)
    - `JWT_SECRET`: A strong random secret key
    - `FRONTEND_URL`: Your deployed Vercel URL (e.g., `https://your-app.vercel.app`)
    - `PORT`: `3000` (Render sets `PORT` automatically, so either is fine)
@@ -267,6 +277,7 @@ Open `http://localhost:5173` in your browser.
 > **Note on Uploaded Files**: Render's free tier uses an ephemeral filesystem, so files saved in `backend/uploads/` will reset on redeploy/restart unless you attach a Render Persistent Disk mounted at `/opt/render/project/src/backend/uploads` or use external object storage.
 
 ### 2. Deploy Frontend on Vercel
+
 1. In Vercel, import the same GitHub repository:
    - **Root Directory**: `frontend`
    - **Framework Preset**: `Vite`
